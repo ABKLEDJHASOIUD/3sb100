@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار الأخلاقيات - Abdulmjeed Saleh</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+        #quiz-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #007bff;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 25px;
+        }
+        #question-text {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            color: #333;
+            text-align: right;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+            min-height: 100px; 
+        }
+        #options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .option-btn {
+            padding: 15px;
+            font-size: 1.1em;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-align: right;
+            background-color: #f9f9f9;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .option-btn:hover:not(:disabled) {
+            background-color: #e9e9e9;
+        }
+        #result {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1.1em;
+            min-height: 30px;
+        }
+        #next-btn {
+            padding: 10px 20px;
+            background-color: #28a745; 
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 1em;
+            display: none; 
+        }
+        #next-btn:hover {
+            background-color: #1e7e34;
+        }
+        .chapter-button {
+            display: inline-block;
+            padding: 15px 25px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+            text-decoration: none;
+            font-size: 1.1em;
+        }
+        .chapter-button:hover {
+             background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="quiz-container">
+        <h1>اختبارات منهج الأخلاقيات</h1>
+        
+        <div id="start-page">
+            <h2>اختر الشابتر الذي تريد اختباره</h2>
+            <div id="chapter-options">
+                <button class="chapter-button" onclick="startQuiz(1)">Chapter 1 - اختبار</button>
+                <button class="chapter-button" onclick="startQuiz(2)">Chapter 2 - اختبار</button>
+                <button class="chapter-button" onclick="startQuiz(3)">Chapter 3 - اختبار</button>
+                <button class="chapter-button" onclick="startQuiz(4)">Chapter 4 - اختبار</button>
+            </div>
+        </div>
+
+        <div id="quiz-page" style="display: none;">
+            <div id="question-text"></div>
+            <div id="options-container"></div>
+            <div id="result"></div>
+            <button id="next-btn" onclick="nextQuestion()">السؤال التالي &raquo;</button>
+        </div>
+
+        <div id="results-page" style="display: none;">
+            <h2 id="results-title">نتائج الاختبار</h2>
+            <p id="final-score"></p>
+            <p id="final-percentage"></p>
+            <button class="chapter-button" onclick="resetQuiz()">العودة لصفحة الشابترات</button>
+        </div>
+    </div>
+
+    <script>
+        // رسالة الترحيب المطلوبة
+        window.onload = function() {
+            alert("Created by Abdulmjeed Saleh");
+        };
+
+        // =======================================================
+        // مصفوفات الأسئلة (Chapter 1)
+        // =======================================================
+
+        const chapter1Questions = [
+            { question: "Virtue ethics approach:", arabic: "منهج الأخلاق الفاضلة:", options: ["Does not provide guide for ethical behavior (لا يوفر دليلاً للسلوك الأخلاقي)", "Provide guide for ethical behavior (يوفر دليلاً للسلوك الأخلاقي)", "Virtue cannot be worked out objectively (الفضيلة لا يمكن تحديدها بشكل موضوعي)", "All of the above (جميع ما سبق)"], answer: "Does not provide guide for ethical behavior (لا يوفر دليلاً للسلوك الأخلاقي)" },
+            { question: "Problems with the Utilitarian Approach:", arabic: "عيوب النهج النفعي:", options: ["Does not provide guide for ethical behavior (لا يوفر دليلاً للسلوك الأخلاقي)", "Virtue cannot be worked out objectively (الفضيلة لا يمكن تحديدها بشكل موضوعي)", "Measuring and comparing values is often not easy (غالباً ما يكون قياس القيم ومقارنتها أمرًا صعبًا)", "Predicting resulting benefits and harms is difficult (من الصعب التنبؤ بالفوائد والأضرار الناتجة)"], answer: "Predicting resulting benefits and harms is difficult (من الصعب التنبؤ بالفوائد والأضرار الناتجة)" },
+            { question: "Fairness approach:", arabic: "نهج العدالة:", options: ["Focuses on concern with daily life in a community (يركز على الاهتمام بالحياة اليومية في المجتمع)", "Focuses on fair distribution of benefits/burdens (يركز على توزيع الفوائد والأعباء بشكل عادل)", "More effective than following set of principles/rules (أكثر فعالية من اتباع مجموعة من المبادئ/القواعد)", "People guided by virtues to reach \"right\" decision (يسترشد الناس بالفضائل للوصول إلى \"القرار الصحيح\")"], answer: "Focuses on fair distribution of benefits/burdens (يركز على توزيع الفوائد والأعباء بشكل عادل)" },
+            { question: "Code of ethics don't include:", arabic: "مدونة الأخلاق لا تشمل:", options: ["Highlights an organization's key ethical issues (يسلط الضوء على القضايا الأخلاقية الرئيسية للمنظمة)", "Identifies overarching values and important principles (يحدد القيم العامة والمبادئ الهامة)", "Focuses employees on areas of ethical risk (يركز الموظفين على المناطق التي تحمل مخاطر أخلاقية)", "None of the above (لا شيء مما سبق)"], answer: "None of the above (لا شيء مما سبق)" },
+            { question: "Problems with the Utilitarian Approach:", arabic: "عيوب النهج النفعي:", options: ["Does not provide guide for action (لا يوفر دليلاً للعمل)", "Virtue cannot be worked out objectively (الفضيلة لا يمكن تحديدها بشكل موضوعي)", "Measuring and comparing values is often not easy (غالباً ما يكون قياس القيم ومقارنتها أمرًا صعبًا)", "Predicting resulting benefits and harms is difficult (من الصعب التنبؤ بالفوائد والأضرار الناتجة)"], answer: "Measuring and comparing values is often not easy (غالباً ما يكون قياس القيم ومقارنتها أمرًا صعبًا)" },
+            { question: "People with ………………: act in accordance with a personal code of principles", arabic: "الأشخاص ذوو ………………: يتصرفون وفقاً لمدونة مبادئ شخصية", options: ["Virtue (الفضيلة)", "Ethics (الأخلاقيات)", "Integrity (النزاهة)", "Law (القانون)"], answer: "Integrity (النزاهة)" },
+            { question: "Virtue ethics approach:", arabic: "منهج الأخلاق الفاضلة:", options: ["provides guide for action (يوفر دليلاً للعمل)", "Virtue cannot be worked out objectively (الفضيلة لا يمكن تحديدها بشكل موضوعي)", "Virtue can be worked out objectively (يمكن تحديد الفضيلة بشكل موضوعي)", "All of the above (جميع ما سبق)"], answer: "Virtue cannot be worked out objectively (الفضيلة لا يمكن تحديدها بشكل موضوعي)" },
+            { question: "Common good approach:", arabic: "نهج الصالح العام:", options: ["Focuses on fair distribution of benefits/burdens (يركز على توزيع الفوائد والأعباء بشكل عادل)", "People guided by virtues to reach \"right\" decision (يسترشد الناس بالفضائل للوصول إلى \"القرار الصحيح\")", "Implement systems that benefit all people (تنفيذ نظم تعود بالفائدة على جميع الأشخاص)", "Focuses on concern with daily life in a community (يركز على الاهتمام بالحياة اليومية في المجتمع)"], answer: "Implement systems that benefit all people (تنفيذ نظم تعود بالفائدة على جميع الأشخاص)" },
+            { question: "Characteristics of a successful ethics program don't include:", arabic: "خصائص برنامج الأخلاقيات الناجح لا تشمل:", options: ["Employees are willing to seek advice about ethical issues (الموظفون مستعدون للبحث عن النصائح بشأن قضايا أخلاقية)", "Employees feel prepared to handle situations that could lead to misconduct (يشعر الموظفون بالاستعداد للتعامل مع المواقف التي قد تؤدي إلى سوء سلوك)", "Employees are rewarded for ethical behavior (يتم مكافأة الموظفين على السلوك الأخلاقي)", "Employees are rewarded for success obtained through questionable means (يتم مكافأة الموظفين على النجاح الذي تم الحصول عليه من خلال وسائل مشكوك فيها)"], answer: "Employees are rewarded for success obtained through questionable means (يتم مكافأة الموظفين على النجاح الذي تم الحصول عليه من خلال وسائل مشكوك فيها)" },
+            { question: "Common good approach:", arabic: "نهج الصالح العام:", options: ["Focuses on fair distribution of benefits/burdens (يركز على توزيع الفوائد والأعباء بشكل عادل)", "People guided by virtues to reach \"right\" decision (يسترشد الناس بالفضائل للوصول إلى \"القرار الصحيح\")", "Focuses on concern with daily life in a community (يركز على الاهتمام بالحياة اليومية في المجتمع)", "Work together for common set of values (العمل معاً من أجل مجموعة مشتركة من القيم)"], answer: "Work together for common set of values (العمل معاً من أجل مجموعة مشتركة من القيم)" },
+            { question: "Set of beliefs about right and wrong behavior:", arabic: "مجموعة من المعتقدات حول السلوك الصحيح والخاطئ:", options: ["Integrity (النزاهة)", "Virtue (الفضيلة)", "Ethics (الأخلاقيات)", "Law (القانون)"], answer: "Ethics (الأخلاقيات)" },
+            { question: "………………: standards or codes of behavior expected of an individual by a group", arabic: "………………: معايير أو قواعد السلوك المتوقعة من الفرد من قبل مجموعة", options: ["Integrity (النزاهة)", "Virtue (الفضيلة)", "Ethics (الأخلاقيات)", "Law (القانون)"], answer: "Ethics (الأخلاقيات)" },
+            { question: "Code of ethics includes:", arabic: "مدونة الأخلاق تشمل:", options: ["Offers guidance for employees to recognize and deal with ethical issues (يقدم توجيهًا للموظفين للتعرف على القضايا الأخلاقية والتعامل معها)", "Provides mechanisms to report unethical conduct (يوفر آليات للإبلاغ عن السلوك غير الأخلاقي)", "Help employees abide by the law, follow necessary regulations, and behave in an ethical manner (يساعد الموظفين في الامتثال للقانون، واتباع التشريعات الضرورية، والسلوك بطريقة أخلاقية)", "All of the above (جميع ما سبق)"], answer: "All of the above (جميع ما سبق)" },
+            { question: "Why Fostering Good Business Ethics Is Important:", arabic: "لماذا تعزيز الأخلاقيات الجيدة في الأعمال التجارية مهم؟", options: ["To gain the good will of the community (للحصول على صالح المجتمع)", "To create an organization that operates consistently (لإنشاء منظمة تعمل بشكل متسق)", "To foster good business practices (لتعزيز ممارسات الأعمال الجيدة)", "All of the above (جميع ما سبق)"], answer: "All of the above (جميع ما سبق)" },
+            { question: "Virtue ethics approach include:", arabic: "منهج الأخلاق الفاضلة يشمل:", options: ["Focuses on concern with daily life in a community (يركز على الاهتمام بالحياة اليومية في المجتمع)", "People guided by virtues to reach \"right\" decision (يسترشد الناس بالفضائل للوصول إلى \"القرار الصحيح\")", "More effective than following set of principles/rules (أكثر فعالية من اتباع مجموعة من المبادئ/القواعد)", "All of the above (جميع ما سبق)"], answer: "All of the above (جميع ما سبق)" },
+            { question: "Habits that incline people to do what is acceptable:", arabic: "عادات تميل الأشخاص إلى القيام بما هو مقبول:", options: ["Vices (الرذائل)", "Virtues (الفضائل)", "Integrity (النزاهة)", "Ethics (الأخلاقيات)"], answer: "Virtues (الفضائل)" },
+            { question: "……….: one’s personal beliefs about right and wrong", arabic: "………………: المعتقدات الشخصية للفرد حول الصواب والخطأ", options: ["Ethics (الأخلاقيات)", "Behavior (السلوك)", "Law (القانون)", "Morals (الأخلاق)"], answer: "Morals (الأخلاق)" },
+            { question: "General business managers must assume greater responsibility for these decisions by:", arabic: "يجب على مديري الأعمال العامين تحمل مسؤوليات أكبر لهذه القرارات عن طريق:", options: ["Making decisions based on technical savvy, business know-how, and a sense of ethics (اتخاذ قرارات استنادًا إلى الفهم التقني والخبرة التجارية، وحس الأخلاق)", "Creating an environment where ethical dilemmas can be discussed openly, objectively, and constructively (خلق بيئة يمكن فيها مناقشة التحديات الأخلاقية بصورة مفتوحة وبشكل بناء وموضوعي)", "Making decisions based on a sense of ethics (اتخاذ قرارات تستند إلى حس الأخلاق)", "All of the above (جميع ما سبق)"], answer: "All of the above (جميع ما سبق)" },
+            { question: "Habits of unacceptable behavior:", arabic: "عادات سلوك غير مقبولة:", options: ["Vices (الرذائل)", "Ethics (الأخلاقيات)", "Virtues (الفضائل)", "Integrity (النزاهة)"], answer: "Vices (الرذائل)" },
+            { question: "Public concern about the ethical use of information technology includes:", arabic: "الاهتمام العام بالاستخدام الأخلاقي لتكنولوجيا المعلومات يشمل:", options: ["Hackers and identify theft (المتسللين وسرقة الهوية)", "Students and plagiarism (الطلاب وسرقة الأفكار - الاقتباس غير المشروع)", "Cookies and spyware (ملفات تعريف الارتباط وبرامج التجسس - كوكيز وسبايوير)", "All of the above (جميع ما سبق)"], answer: "All of the above (جميع ما سبق)" },
+            { question: "………………..: system of rules that tells us what we can and cannot do", arabic: "………………: نظام قواعد يخبرنا بما يمكننا فعله وما لا يمكننا فعله", options: ["Ethics (الأخلاقيات)", "Morals (الأخلاق)", "Law (القانون)", "Behavior (السلوك)"], answer: "Law (القانون)" },
+            { question: "Utilitarian Approach:", arabic: "النهج النفعي:", options: ["Chooses action that has best overall consequences (يختار الإجراء الذي له أفضل النتائج الشاملة)", "Finds the greatest good by balancing all interests (يجد أعظم منفعة من خلال تحقيق التوازن بين جميع الاهتمامات)", "Fits concept of value in economics and the use of cost-benefit analysis (يتوافق مع مفهوم القيمة في الاقتصاد واستخدام تحليل التكلفة والعائد)", "All of the above (جميع ما سبق)"], answer: "All of the above (جميع ما سبق)" }
+        ];
+
+        // =======================================================
+        // مصفوفات الأسئلة (Chapter 2)
+        // =======================================================
+        const chapter2Questions = [
+            { question: "Policies that protect against abuses don't include:", arabic: "السياسات التي تحمي من الانتهاكات لا تشمل:", options: ["Establishing guidelines for use of company software (وضع مبادئ توجيهية لاستخدام برامج الشركة)", "Defining appropriate use of IT resources (تحديد الاستخدام المناسب لموارد تكنولوجيا المعلومات)", "Installing and maintaining a corporate firewall (تثبيت وصيانة جدار حماية للشركة)", "None of the above (لا شيء مما سبق)"], answer: "None of the above (لا شيء مما سبق)" },
+            { question: "If ______ causes a party to enter into a contract, that party may have the right to cancel the contract or seek reimbursement for damages.", arabic: "إذا أدى ______ إلى قيام أحد الطرفين بإبرام عقد، فقد يكون لهذا الطرف الحق في إلغاء العقد أو المطالبة بتعويض عن الأضرار", options: ["Fraud (الاحتيال)", "Misrepresentation (التضليل)", "Bribery (الرشوة)", "Breach of contract (خرق العقد)"], answer: "Misrepresentation (التضليل)" },
+            { question: "Crime of obtaining goods, services, or property through deception or trickery.", arabic: "جريمة الحصول على سلع أو خدمات أو ممتلكات عن طريق النصب أو الخداع", options: ["Fraud (الاحتيال)", "Negligence (الإهمال)", "Software piracy (قرصنة البرمجيات)", "Misrepresentation (التضليل)"], answer: "Fraud (الاحتيال)" },
+            { question: "______ arise if a company recommends its own products and services to remedy problems they have detected.", arabic: "تنشأ ______ إذا أوصت الشركة بمنتجاتها وخدماتها الخاصة لمعالجة المشاكل التي اكتشفتها", options: ["Compliance issues (قضايا الامتثال)", "Professional malpractice (سوء التصرف المهني)", "Ethical problems / Conflict of interest (مشاكل أخلاقية / تضارب مصالح)", "Trade secrets (أسرار تجارية)"], answer: "Ethical problems / Conflict of interest (مشاكل أخلاقية / تضارب مصالح)" },
+            { question: "Not doing something that a reasonable person would do, or doing something that a reasonable person would not do.", arabic: "عدم القيام بشيء يمكن لشخص عاقل القيام به، أو القيام بشيء لا يقوم به شخص عاقل", options: ["Bribery (الرشوة)", "Fraud (الاحتيال)", "Misrepresentation (التضليل)", "Negligence (الإهمال)"], answer: "Negligence (الإهمال)" },
+            { question: "One party fails to meet the terms of a contract.", arabic: "فشل أحد الطرفين في تلبية شروط العقد", options: ["Breach of contract (خرق العقد)", "Duty of care (واجب العناية)", "Compliance (الامتثال)", "Negligence (الإهمال)"], answer: "Breach of contract (خرق العقد)" },
+            { question: "Providing money, property, or favors to obtain a business advantage.", arabic: "تقديم الأموال أو الممتلكات أو الخدمات للحصول على ميزة تجارية", options: ["Gift (هدية)", "Bribery (الرشوة)", "Compliance (الامتثال)", "Fraud (الاحتيال)"], answer: "Bribery (الرشوة)" },
+            { question: "______ must set an example and enforce policies regarding the ethical use of IT in trade secrets.", arabic: "يجب على ______ أن يكونوا قدوة وأن يفرضوا السياسات المتعلقة بالاستخدام الأخلاقي لتقنية المعلومات في الأسرار التجارية", options: ["Clients (العملاء)", "IT users (مستخدمو تكنولوجيا المعلومات)", "IT workers (العاملون في مجال تكنولوجيا المعلومات)", "Suppliers (الموردون)"], answer: "IT workers (العاملون في مجال تكنولوجيا المعلومات)" },
+            { question: "Most codes of ethics don't include:", arabic: "معظم مدونات الأخلاقيات لا تتضمن:", options: ["What the organization aspires to become (ما تطمح المنظمة أن تصبح عليه)", "Rules and principles for members (قواعد ومبادئ للأعضاء)", "Commitment to continuing education (الالتزام بالتعليم المستمر)", "Providing money, property, or favors to obtain a business advantage (تقديم الأموال أو الممتلكات أو الخدمات للحصول على ميزة تجارية)"], answer: "Providing money, property, or favors to obtain a business advantage (تقديم الأموال أو الممتلكات أو الخدمات للحصول على ميزة تجارية)" },
+            { question: "______ is a trade group representing the world's largest software and hardware manufacturers; its mission is to stop the unauthorized copying of software.", arabic: "______ هي مجموعة تجارية تمثل أكبر الشركات المصنعة للبرمجيات والأجهزة في العالم ومهمتها إيقاف النسخ غير المصرح بها للبرامج", options: ["The Business Software Alliance (BSA) (تحالف برامج الأعمال)", "SANS Institute (معهد SANS)", "Association of IT Professionals (AITP) (رابطة محترفي تكنولوجيا المعلومات)", "Institute of Electrical and Electronics Engineers (IEEE) (معهد مهندسي الكهرباء والإلكترونيات)"], answer: "The Business Software Alliance (BSA) (تحالف برامج الأعمال)" },
+            { question: "Obligation to protect people against any unreasonable harm or risk.", arabic: "واجب حماية الناس من أي ضرر أو خطر غير معقول", options: ["Professional malpractice (سوء التصرف المهني)", "Negligence (الإهمال)", "Duty of care (واجب العناية)", "Compliance (الامتثال)"], answer: "Duty of care (واجب العناية)" },
+            { question: "Professionals who breach the duty of care are liable for injuries that their negligence causes.", arabic: "المهنيون الذين يخالفون واجب الرعاية مسؤولون عن الإصابات التي يسببها إهمالهم", options: ["Professional malpractice (سوء التصرف المهني)", "IT users (مستخدمو تكنولوجيا المعلومات)", "Clients (العملاء)", "IT workers (العاملون في مجال تكنولوجيا المعلومات)"], answer: "Professional malpractice (سوء التصرف المهني)" },
+            { question: "Ethical policy components include:", arabic: "تشمل مكونات السياسة الأخلاقية:", options: ["Establishing guidelines for use of company software (وضع مبادئ توجيهية لاستخدام برامج الشركة)", "Defining appropriate use of IT resources (تحديد الاستخدام المناسب لموارد تكنولوجيا المعلومات)", "Structuring information systems to protect data (هيكلة نظم المعلومات لحماية البيانات)", "All of the above (كل ما سبق)"], answer: "All of the above (كل ما سبق)" },
+            { question: "______ provide hardware, software, or services at a certain cost and within a given time frame.", arabic: "______ يقدمون الأجهزة أو البرامج أو الخدمات بتكلفة معينة وضمن إطار زمني محدد", options: ["Clients (العملاء)", "IT workers (العاملون في مجال تكنولوجيا المعلومات)", "Suppliers (الموردون)", "IT users (مستخدمو تكنولوجيا المعلومات)"], answer: "IT workers (العاملون في مجال تكنولوجيا المعلومات)" },
+            { question: "______ agree on many aspects of work relationships before workers accept job offers.", arabic: "يوافق ______ على العديد من جوانب علاقة العمل قبل أن يقبل العمال عرض العمل", options: ["Clients (العملاء)", "IT workers (العاملون في مجال تكنولوجيا المعلومات)", "Suppliers (الموردون)", "Employers (أصحاب العمل)"], answer: "IT workers (العاملون في مجال تكنولوجيا المعلومات)" },
+            { question: "______ provide compensation, access to key contacts, and workspace.", arabic: "يوفر ______ التعويض، والوصول إلى جهات الاتصال الرئيسية، ومساحة العمل", options: ["Client (العميل)", "IT worker (عامل تكنولوجيا المعلومات)", "Supplier (المورد)", "Employer (صاحب العمل)"], answer: "Client (العميل)" },
+            { question: "Common Ethical Issues for IT Users don't include:", arabic: "لا تشمل المشكلات الأخلاقية الشائعة لمستخدمي تكنولوجيا المعلومات", options: ["Software piracy (قرصنة البرمجيات)", "Inappropriate use of computing resources (الاستخدام غير المناسب لموارد الحوسبة)", "Inappropriate sharing of information (المشاركة غير الملائمة للمعلومات)", "Using open-source software (استخدام البرمجيات مفتوحة المصدر)"], answer: "Using open-source software (استخدام البرمجيات مفتوحة المصدر)" },
+            { question: "To be in accordance with established policies, guidelines, specifications, and legislation.", arabic: "أن تكون وفقًا للسياسات والمبادئ التوجيهية والمواصفات والتشريعات المعمول بها", options: ["Malpractice (سوء التصرف)", "Compliance (الامتثال)", "Negligence (الإهمال)", "Duty of care (واجب العناية)"], answer: "Compliance (الامتثال)" },
+            { question: "Act of illegally making copies of software or enabling access to software to which they are not entitled.", arabic: "عمل نسخ غير قانونية من البرنامج أو تمكين الوصول إلى البرامج التي لا يحق لهم الحصول عليها", options: ["Whistle-blowing (كشف الفساد)", "Bribery (الرشوة)", "Software piracy (قرصنة البرمجيات)", "Fraud (الاحتيال)"], answer: "Software piracy (قرصنة البرمجيات)" },
+            { question: "Employee attracts attention to a negligent, illegal, unethical, abusive, or dangerous act that threatens the public interest.", arabic: "يجذب الموظف الانتباه إلى عمل مهمل أو غير أخلاقي أو مسيء أو خطير يهدد المصلحة العامة", options: ["Whistle-blowing (كشف الفساد)", "Software piracy (قرصنة البرمجيات)", "Bribery (الرشوة)", "Fraud (الاحتيال)"], answer: "Whistle-blowing (كشف الفساد)" }
+        ];
+
+        // =======================================================
+        // مصفوفات الأسئلة (Chapter 3)
+        // =======================================================
+        const chapter3Questions = [
+            { question: "Act of using email fraudulently to try to get the recipient to reveal personal data.", arabic: "طريقة احتيالية لمحاولة حث المستلم على الكشف عن بياناته الشخصية", options: ["Phishing (التصيد الاحتيالي)", "Distributed denial of service (هجوم حجب الخدمة الموزع)", "Spam (البريد العشوائي)", "Trojan horse (حصان طروادة)"], answer: "Phishing (التصيد الاحتيالي)" },
+            { question: "Set of programs that enables its user to gain administrator-level access to a computer without the end user's consent or knowledge.", arabic: "مجموعة من البرامج التي تمكن مستخدمها من الوصول إلى جهاز كمبيوتر على مستوى المسؤول دون موافقة المستخدم النهائي أو علمه", options: ["Rootkit (الجذور الخفية)", "Viruses (الفيروسات)", "Trojan horse (حصان طروادة)", "Worm (الدودة)"], answer: "Rootkit (الجذور الخفية)" },
+            { question: "Perpetrators include:", arabic: "يشمل الجناة:", options: ["Thrill seekers wanting a challenge (الباحثون عن التشويق الذين يريدون التحدي)", "Common criminals looking for financial gain (المجرمون العاديون الذين يبحثون عن مكاسب مالية)", "Industrial spies trying to gain an advantage (جواسيس صناعيون يحاولون الحصول على ميزة)", "All of the above (كل ما سبق)"], answer: "All of the above (كل ما سبق)" },
+            { question: "Harmful programs that reside in the active memory of a computer and duplicate themselves.", arabic: "برامج ضارة، تتواجد في الذاكرة النشطة للكمبيوتر وتكرر نفسها", options: ["Rootkit (الجذور الخفية)", "Viruses (الفيروسات)", "Trojan horse (حصان طروادة)", "Worm (الدودة)"], answer: "Worm (الدودة)" },
+            { question: "Use illegal means to obtain trade secrets from competitors.", arabic: "استخدام وسائل غير قانونية للحصول على الأسرار التجارية من المنافسين", options: ["Industrial Spies (جواسيس الصناعة)", "Malicious Insiders (المطلعون الضارون)", "Hackers (الهاكرز)", "Cybercriminals (مجرمو الإنترنت)"], answer: "Industrial Spies (جواسيس الصناعة)" },
+            { question: "Combines elements of law and computer science to identify, collect, examine, and preserve data so it is admissible as evidence in a court of law.", arabic: "يجمع بين عناصر القانون وعلوم الكمبيوتر لتحديد البيانات وجمعها وفحصها وحفظها لتكون مقبولة كدليل في محكمة قانونية", options: ["Intrusion detection systems (نظم كشف الاختراق)", "Risk Assessment (تقييم المخاطر)", "Security policy (السياسة الأمنية)", "Computer Forensics (الطب الشرعي الحاسوبي)"], answer: "Computer Forensics (الطب الشرعي الحاسوبي)" },
+            { question: "Identifies investments that best protect from the most likely and serious threats.", arabic: "تحديد الاستثمارات التي توفر أفضل حماية من التهديدات الأكثر احتمالاً وخطورة", options: ["Threats (التهديدات)", "Vulnerability (الثغرات)", "Risk Assessment (تقييم المخاطر)", "Risk (المخاطر)"], answer: "Risk Assessment (تقييم المخاطر)" },
+            { question: "Attacks computers or networks in an attempt to intimidate or coerce a government in order to advance certain political or social objectives.", arabic: "يهاجم أجهزة الكمبيوتر أو الشبكات في محاولة لتخويف أو إكراه الحكومة من أجل تحقيق أهداف سياسية أو اجتماعية معينة", options: ["Cyberterrorist (الإرهابي الإلكتروني)", "Cybercriminal (المجرم الإلكتروني)", "Hacker (الهاكر)", "Industrial Spy (الجاسوس الصناعي)"], answer: "Cyberterrorist (الإرهابي الإلكتروني)" },
+            { question: "Abuse of email systems to send unsolicited email to large numbers of people.", arabic: "إساءة استخدام أنظمة البريد الإلكتروني لإرسال بريد إلكتروني غير مرغوب فيه إلى أعداد كبيرة من الأشخاص", options: ["Phishing (التصيد الاحتيالي)", "Trojan horse (حصان طروادة)", "Distributed denial of service (هجوم حجب الخدمة الموزع)", "Spam (البريد العشوائي)"], answer: "Spam (البريد العشوائي)" },
+            { question: "Delivers secure, private, and reliable computing, based on sound business practices.", arabic: "يوفر حوسبة آمنة وخاصة وموثوقة، بناءً على الممارسات التجارية السليمة", options: ["Industrial Spies (جواسيس الصناعة)", "Malicious Insiders (المطلعون الضارون)", "Trustworthy computing (الحوسبة الجديرة بالثقة)", "Untrustworthy computing (الحوسبة غير الجديرة بالثقة)"], answer: "Trustworthy computing (الحوسبة الجديرة بالثقة)" },
+            { question: "Monitors system/network and notifies the proper authority when it identifies possible intrusions from outside the organization.", arabic: "يراقب النظام / الشبكة، ويخطر السلطة المختصة عند تحديد عمليات التطفل المحتملة من خارج المنظمة", options: ["Intrusion detection system (نظام كشف الاختراق)", "Virus software (برنامج الفيروسات)", "Firewall (جدار الحماية)", "Intrusion prevention system (نظام منع الاختراق)"], answer: "Intrusion detection system (نظام كشف الاختراق)" },
+            { question: "Malicious code hidden inside seemingly harmless programs.", arabic: "كود ضار مخفي داخل برامج تبدو غير ضارة", options: ["Trojan horse (حصان طروادة)", "Rootkit (الجذور الخفية)", "Worm (الدودة)", "Viruses (الفيروسات)"], answer: "Trojan horse (حصان طروادة)" },
+            { question: "Pieces of programming code, usually disguised as something else, that cause unexpected and undesirable behavior.", arabic: "قطع من كود البرمجة، عادة ما تكون متنكرة، وتتسبب في سلوك غير متوقع وغير مرغوب فيه", options: ["Viruses (الفيروسات)", "Trojan horse (حصان طروادة)", "Worm (الدودة)", "Rootkit (الجذور الخفية)"], answer: "Viruses (الفيروسات)" },
+            { question: "Hack into corporate computers to steal and engage in all forms of computer fraud.", arabic: "يخترقون أجهزة الكمبيوتر الخاصة بالشركات للسرقة والانخراط في جميع أشكال الاحتيال على الكمبيوتر", options: ["Cybercriminals (مجرمو الإنترنت)", "Malicious Insiders (المطلعون الضارون)", "Industrial Spies (جواسيس الصناعة)", "Hackers (الهاكرز)"], answer: "Cybercriminals (مجرمو الإنترنت)" },
+            { question: "A security policy defines: Organization's security requirements", arabic: "تحدد السياسة الأمنية: المتطلبات الأمنية للمنظمة", options: ["Organization's security requirements (المتطلبات الأمنية للمنظمة)", "Investments that best protect from threats (الاستثمارات التي توفر أفضل حماية من التهديدات)", "How to deliver secure, private, and reliable computing (كيفية توفير حوسبة آمنة وخاصة وموثوقة)", "All of the above (كل ما سبق)"], answer: "Organization's security requirements (المتطلبات الأمنية للمنظمة)" },
+            { question: "Test limitations of systems out of intellectual curiosity.", arabic: "اختبار قيود الأنظمة بدافع الفضول الفكري", options: ["Cybercriminals (مجرمو الإنترنت)", "Hackers (الهاكرز)", "Industrial Spies (جواسيس الصناعة)", "Malicious Insiders (المطلعون الضارون)"], answer: "Hackers (الهاكرز)" },
+            { question: "Why are computer incidents so prevalent?", arabic: "لماذا حوادث الكمبيوتر منتشرة جدًا؟", options: ["Increasing complexity increases vulnerability (زيادة التعقيد تزيد من الضعف)", "Use of cloud computing and virtualization software (استخدام الحوسبة السحابية والبرامج الافتراضية)", "Computer users share login IDs and passwords (مستخدمو الكمبيوتر يشاركون معرفات تسجيل الدخول وكلمات المرور)", "All of the above (كل ما سبق)"], answer: "All of the above (كل ما سبق)" },
+            { question: "Block viruses, malformed packets, and other threats.", arabic: "تمنع الفيروسات، والحزم المشوهة، وغير ذلك من التهديدات", options: ["Virus software (برامج الفيروسات)", "Intrusion prevention systems (نظم منع الاختراق)", "Firewall (جدار الحماية)", "Intrusion detection systems (نظم كشف الاختراق)"], answer: "Intrusion prevention systems (نظم منع الاختراق)" },
+            { question: "A security policy defines: Controls and sanctions needed to meet the requirements", arabic: "تحدد السياسة الأمنية: الضوابط والعقوبات اللازمة للوفاء بالمتطلبات", options: ["Controls and sanctions needed to meet the requirements (الضوابط والعقوبات اللازمة للوفاء بالمتطلبات)", "Investments that best protect from threats (الاستثمارات التي توفر أفضل حماية من التهديدات)", "How to deliver secure, private, and reliable computing (كيفية توفير حوسبة آمنة وخاصة وموثوقة)", "All of the above (كل ما سبق)"], answer: "Controls and sanctions needed to meet the requirements (الضوابط والعقوبات اللازمة للوفاء بالمتطلبات)" }
+        ];
+
+        // =======================================================
+        // مصفوفات الأسئلة (Chapter 4) - مضافة حديثاً
+        // =======================================================
+        const chapter4Questions = [
+            { question: "Ability to limit access to one's personal data by other individuals and organizations in order to exercise a substantial degree of control over that data and its use.", arabic: "القدرة على تقييد الوصول إلى البيانات الشخصية من قبل الأفراد والمنظمات الأخرى من أجل ممارسة درجة كبيرة من السيطرة على تلك البيانات واستخدامها", options: ["Communications privacy (خصوصية الاتصالات)", "Data privacy (خصوصية البيانات)", "Electronic discovery (الاكتشاف الإلكتروني)", "Consumer profiling (تنميط المستهلك)"], answer: "Data privacy (خصوصية البيانات)" },
+            { question: "Must obtain specific permission from consumers before collecting any data.", arabic: "يجب الحصول على إذن محدد من المستهلكين قبل جمع أي بيانات", options: ["Opt-out policy (سياسة إلغاء الاشتراك)", "Privacy seal policy (سياسة ختم الخصوصية)", "Opt-in policy (سياسة الاشتراك)", "Fair Information Practices (ممارسات المعلومات العادلة)"], answer: "Opt-in policy (سياسة الاشتراك)" },
+            { question: "Health Insurance Portability and Accountability Act (1996) (HIPAA).", arabic: "قانون قابلية نقل التأمين الصحي والمساءلة (1996)", options: ["Regulates credit-reporting bureaus (ينظم عمل مكاتب تقارير الائتمان)", "Protects financial records from the government (يحمي السجلات المالية من الحكومة)", "Improves the portability and continuity of health insurance coverage (يحسن قابلية نقل واستمرارية تغطية التأمين الصحي)", "Protects children's data online (يحمي بيانات الأطفال على الإنترنت)"], answer: "Improves the portability and continuity of health insurance coverage (يحسن قابلية نقل واستمرارية تغطية التأمين الصحي)" },
+            { question: "Includes camera surveillance and Global Positioning System (GPS) chips.", arabic: "يتضمن كاميرات المراقبة ورقائق نظام تحديد المواقع العالمي (GPS)", options: ["Workplace monitoring (مراقبة مكان العمل)", "Consumer profiling (تنميط المستهلك)", "Electronic discovery (الاكتشاف الإلكتروني)", "Advanced surveillance technology (تكنولوجيا المراقبة المتقدمة)"], answer: "Advanced surveillance technology (تكنولوجيا المراقبة المتقدمة)" },
+            { question: "Theft of key pieces of personal information to impersonate a person.", arabic: "سرقة أجزاء رئيسية من المعلومات الشخصية لانتحال شخصية شخص ما", options: ["Electronic discovery (الاكتشاف الإلكتروني)", "Identity theft (سرقة الهوية)", "Consumer profiling (تنميط المستهلك)", "Workplace monitoring (مراقبة مكان العمل)"], answer: "Identity theft (سرقة الهوية)" },
+            { question: "Assumes that consumers approve of companies collecting and storing their personal information.", arabic: "يفترض أن المستهلكين يوافقون على قيام الشركات بجمع وتخزين معلوماتهم الشخصية", options: ["Opt-out policy (سياسة إلغاء الاشتراك)", "Opt-in policy (سياسة الاشتراك)", "Privacy seal policy (سياسة ختم الخصوصية)", "Fair Information Practices (ممارسات المعلومات العادلة)"], answer: "Opt-out policy (سياسة إلغاء الاشتراك)" },
+            { question: "The right to be left alone-the most comprehensive of rights, and the right most valued by a free people.", arabic: "الحق في أن تترك وشأنك - وهو الحق الأكثر شمولاً، والحق الأكثر تقديرًا لدى الشعب الحر", options: ["Data privacy (خصوصية البيانات)", "Communications privacy (خصوصية الاتصالات)", "Privacy (الخصوصية)", "Anonymity (إخفاء الهوية)"], answer: "Privacy (الخصوصية)" },
+            { question: "American Recovery and Reinvestment Act (2009).", arabic: "قانون الإنعاش وإعادة الاستثمار الأمريكي (2009)", options: ["Regulates credit-reporting bureaus (ينظم عمل مكاتب تقارير الائتمان)", "Included strong privacy provisions for electronic health records (تضمن أحكام خصوصية قوية للسجلات الصحية الإلكترونية)", "Protects financial records (يحمي السجلات المالية)", "Allows consumers to get a free credit report (يسمح للمستهلكين بالحصول على تقرير ائتماني مجاني)"], answer: "Included strong privacy provisions for electronic health records" },
+            { question: "Regulates operations of credit-reporting bureaus.", arabic: "ينظم عمليات مكاتب إعداد التقارير الائتمانية", options: ["Right to Financial Privacy Act (1978) (قانون الحق في الخصوصية المالية)", "Gramm-Leach-Bliley Act (1999) (قانون جرام - ليتش - بليلي)", "Fair Credit Reporting Act (1970) (قانون الإبلاغ الائتماني العادل)", "Health Insurance Portability and Accountability Act (1996) (قانون HIPAA)"], answer: "Fair Credit Reporting Act (1970) (قانون الإبلاغ الائتماني العادل)" },
+            { question: "Strong measures are required to avoid customer relationship problems.", arabic: "مطلوب اتخاذ تدابير قوية لتجنب مشاكل العلاقة مع العملاء", options: ["Treating customer data responsibly (التعامل مع بيانات العملاء بمسؤولية)", "Workplace monitoring (مراقبة مكان العمل)", "Electronic discovery (الاكتشاف الإلكتروني)", "Consumer profiling (تنميط المستهلك)"], answer: "Treating customer data responsibly (التعامل مع بيانات العملاء بمسؤولية)" },
+            { question: "Protect against employee abuses that reduce worker productivity or expose employer to harassment lawsuits.", arabic: "الحماية من إساءة معاملة الموظفين التي تقلل من إنتاجية العامل أو تعرض صاحب العمل لدعاوى قضائية تتعلق بالتحرش", options: ["Advanced surveillance technology (تكنولوجيا المراقبة المتقدمة)", "Workplace monitoring (مراقبة مكان العمل)", "Consumer profiling (تنميط المستهلك)", "Electronic discovery (الاكتشاف الإلكتروني)"], answer: "Workplace monitoring (مراقبة مكان العمل)" },
+            { question: "Protects the financial records of financial institution customers from unauthorized scrutiny by the federal government.", arabic: "يحمي السجلات المالية لعملاء المؤسسات المالية من التدقيق غير المصرح به من قبل الحكومة الفيدرالية", options: ["Right to Financial Privacy Act (1978) (قانون الحق في الخصوصية المالية)", "Fair and Accurate Credit Transactions Act (2003) (قانون المعاملات الائتمانية العادلة والدقيقة)", "Fair Credit Reporting Act (1970) (قانون الإبلاغ الائتماني العادل)", "Gramm-Leach-Bliley Act (1999) (قانون جرام - ليتش - بليلي)"], answer: "Right to Financial Privacy Act (1978) (قانون الحق في الخصوصية المالية)" },
+            { question: "Independent initiatives that favor an industry-regulated approach to data privacy.", arabic: "المبادرات المستقلة التي تفضل النهج الذي تنظمه الصناعة لخصوصية البيانات", options: ["CPO and OECD", "FTC and CPO", "HIPAA and HITECH", "BBBOnLine and TRUSTe"], answer: "BBBOnLine and TRUSTe" },
+            { question: "Ability to communicate with others without being monitored by other persons or organizations.", arabic: "القدرة على التواصل مع الآخرين دون مراقبة من قبل أشخاص أو منظمات أخرى", options: ["Data privacy (خصوصية البيانات)", "Communications privacy (خصوصية الاتصالات)", "Electronic discovery (الاكتشاف الإلكتروني)", "Anonymity (إخفاء الهوية)"], answer: "Communications privacy (خصوصية الاتصالات)" },
+            { question: "Collection, preparation, review, and production of electronically stored information for use in criminal and civil actions.", arabic: "جمع وإعداد ومراجعة وإنتاج المعلومات المخزنة إلكترونيًا لاستخدامها في الدعاوى الجنائية والمدنية", options: ["Electronic discovery (الاكتشاف الإلكتروني)", "Identity theft (سرقة الهوية)", "Consumer profiling (تنميط المستهلك)", "Data privacy (خصوصية البيانات)"], answer: "Electronic discovery (الاكتشاف الإلكتروني)" },
+            { question: "Companies openly collect personal information about Internet users.", arabic: "تقوم الشركات بجمع المعلومات الشخصية بشكل علني عن مستخدمي الإنترنت", options: ["Workplace monitoring (مراقبة مكان العمل)", "Identity theft (سرقة الهوية)", "Consumer profiling (تنميط المستهلك)", "Electronic discovery (الاكتشاف الإلكتروني)"], answer: "Consumer profiling (تنميط المستهلك)" }
+        ];
+
+
+        // =======================================================
+        // متغيرات التحكم بالمسابقة
+        // =======================================================
+        let currentQuestions = [];
+        let currentChapter = 0;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        // =======================================================
+        // عناصر DOM
+        // =======================================================
+        const startPage = document.getElementById('start-page');
+        const quizPage = document.getElementById('quiz-page');
+        const resultsPage = document.getElementById('results-page');
+        const questionElement = document.getElementById('question-text');
+        const optionsElement = document.getElementById('options-container');
+        const resultElement = document.getElementById('result');
+        const nextButton = document.getElementById('next-btn');
+        const resultsTitle = document.getElementById('results-title');
+        const finalScore = document.getElementById('final-score');
+        const finalPercentage = document.getElementById('final-percentage');
+
+        // =======================================================
+        // وظائف التحكم
+        // =======================================================
+
+        function startQuiz(chapterNumber) {
+            currentChapter = chapterNumber;
+            // تحديد مجموعة الأسئلة بناءً على الشابتر
+            if (chapterNumber === 1) {
+                currentQuestions = chapter1Questions;
+            } else if (chapterNumber === 2) {
+                currentQuestions = chapter2Questions;
+            } else if (chapterNumber === 3) {
+                currentQuestions = chapter3Questions;
+            } else if (chapterNumber === 4) {
+                currentQuestions = chapter4Questions;
+            }
+            
+            // تحقق من وجود أسئلة
+            if (currentQuestions.length === 0) {
+                 alert('هذا الشابتر غير متوفر حالياً.');
+                 return;
+            }
+
+
+            // إظهار صفحة الاختبار وإخفاء صفحة البداية
+            startPage.style.display = 'none';
+            quizPage.style.display = 'block';
+            resultsPage.style.display = 'none';
+            
+            // تهيئة المتغيرات
+            currentQuestionIndex = 0;
+            score = 0;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            nextButton.style.display = 'none'; 
+
+            if (currentQuestionIndex < currentQuestions.length) {
+                const q = currentQuestions[currentQuestionIndex];
+                
+                // عرض رقم السؤال ونص السؤال
+                questionElement.innerHTML = `**Chapter ${currentChapter}: السؤال ${currentQuestionIndex + 1} من ${currentQuestions.length}:**<br><br> ${q.question} (${q.arabic})`;
+                
+                optionsElement.innerHTML = '';
+                resultElement.textContent = ''; 
+
+                // إنشاء خيارات الإجابة
+                q.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.innerHTML = option;
+                    button.classList.add('option-btn');
+                    button.onclick = () => selectAnswer(option, button);
+                    optionsElement.appendChild(button);
+                });
+                
+                // إعادة تعيين نص زر التالي
+                nextButton.textContent = 'السؤال التالي &raquo;';
+
+            } else {
+                showResults();
+            }
+        }
+
+        function selectAnswer(selectedOption, clickedButton) {
+            if (answered) return; 
+
+            answered = true;
+            const q = currentQuestions[currentQuestionIndex];
+            const isCorrect = selectedOption === q.answer;
+            
+            // تعطيل جميع الأزرار وتلوينها
+            Array.from(optionsElement.children).forEach(button => {
+                button.disabled = true;
+                
+                if (button.innerHTML === q.answer) {
+                    button.style.backgroundColor = 'green';
+                    button.style.color = 'white';
+                } else if (button === clickedButton) {
+                    if (!isCorrect) {
+                        button.style.backgroundColor = 'red';
+                        button.style.color = 'white';
+                    }
+                } else {
+                    button.style.backgroundColor = '#ccc';
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                resultElement.textContent = 'إجابة صحيحة! 🎉';
+                resultElement.style.color = 'green';
+            } else {
+                resultElement.textContent = 'إجابة خاطئة. 😔 الإجابة الصحيحة هي: ' + q.answer;
+                resultElement.style.color = 'red';
+            }
+
+            nextButton.style.display = 'block'; 
+            
+            if (currentQuestionIndex === currentQuestions.length - 1) {
+                nextButton.textContent = 'عرض النتائج 🏆';
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function showResults() {
+            quizPage.style.display = 'none';
+            resultsPage.style.display = 'block';
+
+            const totalQuestions = currentQuestions.length;
+            const percentage = ((score / totalQuestions) * 100).toFixed(2);
+            
+            resultsTitle.textContent = `نتائج اختبار Chapter ${currentChapter}`;
+            finalScore.innerHTML = `عدد الإجابات الصحيحة: **${score} من ${totalQuestions}**`;
+            finalPercentage.innerHTML = `النسبة المئوية: **${percentage}%**`;
+        }
+
+        function resetQuiz() {
+            // العودة لصفحة البداية
+            startPage.style.display = 'block';
+            quizPage.style.display = 'none';
+            resultsPage.style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>
